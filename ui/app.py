@@ -11,8 +11,7 @@ class CardsApp(tk.Tk):
         super().__init__()
 
         self.title("Cards in a Square")
-        self.geometry("760x850")
-        self.minsize(600, 750)
+        self.state("zoomed")
         self.configure(bg="#18392B")
 
         self.board = Board()
