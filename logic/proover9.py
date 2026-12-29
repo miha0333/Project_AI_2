@@ -9,7 +9,10 @@ except ImportError:
     PROVER9_PATH = "prover9"
     USE_WSL = False
 
-INPUT_FILE = os.path.join("logic", "check.in")
+INPUT_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "check.in"
+)
 
 
 def _get_command(executable_path: str) -> list[str]:
