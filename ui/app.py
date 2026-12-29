@@ -12,7 +12,7 @@ class CardsApp(tk.Tk):
 
         self.title("Cards in a Square")
         self.geometry("760x850")
-        self.minsize(600, 750)
+        self.minsize(400, 600)
         self.configure(bg="#18392B")
 
         self.board = Board()
