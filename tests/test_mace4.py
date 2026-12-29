@@ -4,7 +4,7 @@ from logic.mace4 import check_consistency
 board = Board()
 
 board.place_card(0, 0, Card("A", "S"))
-board.place_card(0, 1, Card("A", "H"))
+board.place_card(0, 1, Card("K", "H"))
 
 result, message = check_consistency(board)
 

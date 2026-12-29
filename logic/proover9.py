@@ -65,8 +65,8 @@ def check_consistency(board: Board) -> tuple[bool | None, str]:
 
     if "SEARCH FAILED" in output or "MAX_SECONDS" in output:
         return (
-            True,
-            "Board looks consistent so far (no contradiction proved)."
+            None,
+            "Prover9 could not prove a contradiction."
         )
 
     return (

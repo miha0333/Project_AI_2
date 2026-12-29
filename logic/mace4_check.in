@@ -46,8 +46,16 @@ all i all j (
 ).
 
 % Currently placed cards
-rank(0, 0) = 0.
-suit(0, 0) = 0.
-rank(0, 1) = 0.
-suit(0, 1) = 1.
+rank(0, 2) = 2.
+suit(0, 2) = 3.
+rank(2, 0) = 1.
+suit(2, 0) = 2.
+rank(2, 2) = 3.
+suit(2, 2) = 1.
+rank(2, 3) = 2.
+suit(2, 3) = 0.
+rank(3, 2) = 0.
+suit(3, 2) = 2.
+rank(3, 3) = 1.
+suit(3, 3) = 3.
 end_of_list.

@@ -31,16 +31,20 @@ all i all j (i != j -> rank(i, i) != rank(j, j)).
 all i all j (i != j -> suit(i, i) != suit(j, j)).
 
 % Anti-diagonal (r + c == 3): no two different cells share the same rank or suit
-all r1 all c1 all r2 all c2 (
-    ((r1 + c1 = 3) & (r2 + c2 = 3) & (r1 != r2))
-    -> (rank(r1, c1) != rank(r2, c2) & suit(r1, c1) != suit(r2, c2))
+anti(0) = 3.
+anti(1) = 2.
+anti(2) = 1.
+anti(3) = 0.
+
+all i all j (
+    i != j ->
+    (
+        rank(i, anti(i)) != rank(j, anti(j)) &
+        suit(i, anti(i)) != suit(j, anti(j))
+    )
 ).
 
 % Currently placed cards
-rank(1, 1) = 0.
-suit(1, 1) = 0.
-rank(2, 2) = 0.
-suit(2, 2) = 1.
 end_of_list.
 
 formulas(goals).

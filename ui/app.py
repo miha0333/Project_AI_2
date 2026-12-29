@@ -4,8 +4,9 @@ import tkinter as tk
 from game.model import Board
 from ui.board import BoardView
 from ui.card_selector import CardSelector
-from logic.proover9 import check_consistency
-
+from logic.mace4 import check_consistency as mace4_check
+from logic.proover9 import check_consistency as prover9_check
+from game.generator import generate_puzzle, solve_board
 
 class CardsApp(tk.Tk):
     def __init__(self):
@@ -74,9 +75,10 @@ class CardsApp(tk.Tk):
         actions.pack(pady=18)
 
         actions_list = [
-            ("Generate", self.generate_puzzle, "disabled"),
+            ("Generate", self.generate_puzzle, "normal"),
             ("Check", self.check_board, "normal"),
             ("Hint", self.get_hint, "disabled"),
+            ("Solve", self.solve_puzzle, "normal"),
             ("Reset", self.reset_board, "normal")
         ]
 
@@ -176,21 +178,91 @@ class CardsApp(tk.Tk):
     # These methods will be implemented
     # when we integrate Prover9 and Mace4.
 
+
     def generate_puzzle(self):
-        pass
+        self.status_label.config(
+            text="Generating puzzle with Mace4...",
+            fg="#F6E8C8"
+        )
+        self.update_idletasks()
+
+        puzzle, message = generate_puzzle(6)
+
+        if puzzle is None:
+            self.status_label.config(
+                text=message,
+                fg="#FF8A80"
+            )
+            return
+
+        self.board = puzzle
+        self.selected_card = None
+        self.refresh()
+
+        self.status_label.config(
+            text="New puzzle generated! Complete the board.",
+            fg="#A8E6A3"
+        )
+
 
     def check_board(self):
-        self.status_label.config(text="Checking with Prover9...", fg="#F6E8C8")
-        self.update_idletasks()  # force the label to update before subprocess runs
+        self.status_label.config(
+            text="Checking with Mace4 and Prover9...",
+            fg="#F6E8C8"
+        )
+        self.update_idletasks()
 
-        is_valid, message = check_consistency(self.board)
+        mace_result, mace_message = mace4_check(self.board)
+        prover_result, prover_message = prover9_check(self.board)
 
-        if is_valid is True:
-            self.status_label.config(text=message, fg="#A8E6A3")  # light green
-        elif is_valid is False:
-            self.status_label.config(text=message, fg="#FF8A80")  # light red
+        if mace_result is True:
+            message = "Valid board! Mace4 found a completion."
+            color = "#A8E6A3"
+
+        elif mace_result is False:
+            message = "Invalid board! No valid completion exists."
+            color = "#FF8A80"
+
         else:
-            self.status_label.config(text=message, fg="#FFD54F")  # yellow warning
+            message = mace_message
+            color = "#FFD54F"
+
+        if prover_result is False:
+            message += "\nProver9 proved a contradiction."
+
+        elif prover_result is None:
+            message += "\nProver9 did not prove a contradiction."
+
+        self.status_label.config(
+            text=message,
+            fg=color
+        )
 
     def get_hint(self):
         pass
+
+
+    def solve_puzzle(self):
+        self.status_label.config(
+            text="Solving puzzle with Mace4...",
+            fg="#F6E8C8"
+        )
+        self.update_idletasks()
+
+        solution, message = solve_board(self.board)
+
+        if solution is None:
+            self.status_label.config(
+                text=message,
+                fg="#FF8A80"
+            )
+            return
+
+        self.board = solution
+        self.selected_card = None
+        self.refresh()
+
+        self.status_label.config(
+            text="Puzzle solved successfully using Mace4!",
+            fg="#A8E6A3"
+        )

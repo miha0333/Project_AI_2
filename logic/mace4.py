@@ -141,3 +141,31 @@ def check_consistency(board: Board) -> tuple[bool | None, str]:
         None,
         f"Could not determine Mace4 result:\n{output[-1200:]}"
     )
+
+def find_model(board: Board) -> tuple[str | None, str]:
+    """Return the raw Mace4 model for a board, if one exists."""
+    content = build_mace4_input(board)
+
+    try:
+        result = subprocess.run(
+            _get_command(),
+            input=content,
+            capture_output=True,
+            text=True,
+            timeout=15
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return None, f"Could not run Mace4: {error}"
+
+    output = result.stdout + "\n" + result.stderr
+
+    if "interpretation(" in output.lower():
+        return output, "Mace4 found a solution."
+
+    if "unsatisfiability detected on input" in output.lower():
+        return None, "The board contains a contradiction."
+
+    if "exit (exhausted)" in output.lower():
+        return None, "No valid completion was found."
+
+    return None, "Mace4 did not return a usable model."
