@@ -1,16 +1,15 @@
-# This is a sample Python script.
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+from game.model import Board, Card, ALL_CARDS
 
+board = Board()
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+ace_spades = Card("A", "S")
 
+print("Available cards:", len(ALL_CARDS))
+print("Place Ace of Spades:", board.place_card(0, 0, ace_spades))
+print("Card at (0,0):", board.get_card(0, 0))
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+print("Place duplicate:", board.place_card(1, 1, ace_spades))
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+board.remove_card(0, 0)
+print("After removing:", board.get_card(0, 0))
