@@ -7,6 +7,7 @@ SUITS = ("S", "H", "D", "C")
 
 
 @dataclass(frozen=True)
+
 class Card:
     rank: str
     suit: str
