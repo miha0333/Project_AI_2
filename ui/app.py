@@ -4,6 +4,7 @@ import tkinter as tk
 from game.model import Board
 from ui.board import BoardView
 from ui.card_selector import CardSelector
+from logic.proover9 import check_consistency
 
 
 class CardsApp(tk.Tk):
@@ -74,7 +75,7 @@ class CardsApp(tk.Tk):
 
         actions_list = [
             ("Generate", self.generate_puzzle, "disabled"),
-            ("Check", self.check_board, "disabled"),
+            ("Check", self.check_board, "normal"),
             ("Hint", self.get_hint, "disabled"),
             ("Reset", self.reset_board, "normal")
         ]
@@ -179,7 +180,17 @@ class CardsApp(tk.Tk):
         pass
 
     def check_board(self):
-        pass
+        self.status_label.config(text="Checking with Prover9...", fg="#F6E8C8")
+        self.update_idletasks()  # force the label to update before subprocess runs
+
+        is_valid, message = check_consistency(self.board)
+
+        if is_valid is True:
+            self.status_label.config(text=message, fg="#A8E6A3")  # light green
+        elif is_valid is False:
+            self.status_label.config(text=message, fg="#FF8A80")  # light red
+        else:
+            self.status_label.config(text=message, fg="#FFD54F")  # yellow warning
 
     def get_hint(self):
         pass
