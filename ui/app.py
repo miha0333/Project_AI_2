@@ -11,8 +11,7 @@ class CardsApp(tk.Tk):
         super().__init__()
 
         self.title("Cards in a Square")
-        self.geometry("760x850")
-        self.minsize(600, 750)
+        self.state("zoomed")
         self.configure(bg="#18392B")
 
         self.board = Board()
@@ -22,41 +21,55 @@ class CardsApp(tk.Tk):
         self.refresh()
 
     def create_widgets(self):
+        # Title at the top
         title = tk.Label(
             self,
             text="♠ Cards in a Square",
-            font=("Arial", 26, "bold"),
+            font=("Arial", 24, "bold"),
             bg="#18392B",
             fg="#F6E8C8"
         )
-        title.pack(pady=(20, 5))
+        title.pack(pady=(15, 10))
 
+        # Main container to hold Left (Board) and Right (Controls) side-by-side
+        main_frame = tk.Frame(self, bg="#18392B")
+        main_frame.pack(expand=True, fill="both", padx=30, pady=10)
 
-        # Board
+        # Configure grid columns to center both halves nicely
+        main_frame.columnconfigure(0, weight=1)
+        main_frame.columnconfigure(1, weight=1)
+
+        # --- LEFT SIDE: 4x4 Board ---
+        left_frame = tk.Frame(main_frame, bg="#18392B")
+        left_frame.grid(row=0, column=0, padx=20, sticky="n")
+
         self.board_view = BoardView(
-            self,
+            left_frame,
             on_cell_click=self.handle_cell_click
         )
         self.board_view.pack(pady=10)
 
-        # Available cards
+        # --- RIGHT SIDE: Available Cards, Buttons, Status ---
+        right_frame = tk.Frame(main_frame, bg="#18392B")
+        right_frame.grid(row=0, column=1, padx=20, sticky="n")
+
         cards_label = tk.Label(
-            self,
+            right_frame,
             text="Available Cards",
             font=("Arial", 15, "bold"),
             bg="#18392B",
             fg="white"
         )
-        cards_label.pack(pady=(15, 5))
+        cards_label.pack(pady=(5, 8))
 
         self.card_selector = CardSelector(
-            self,
+            right_frame,
             on_card_select=self.select_card
         )
-        self.card_selector.pack()
+        self.card_selector.pack(pady=5)
 
-        # Action buttons
-        actions = tk.Frame(self, bg="#18392B")
+        # Action buttons (2x2 grid so they stay compact)
+        actions = tk.Frame(right_frame, bg="#18392B")
         actions.pack(pady=18)
 
         actions_list = [
@@ -67,6 +80,8 @@ class CardsApp(tk.Tk):
         ]
 
         for index, (text, command, state) in enumerate(actions_list):
+            row = index // 2
+            col = index % 2
             button = tk.Button(
                 actions,
                 text=text,
@@ -81,19 +96,20 @@ class CardsApp(tk.Tk):
                 cursor="hand2"
             )
             button.grid(
-                row=0,
-                column=index,
-                padx=5
+                row=row,
+                column=col,
+                padx=6,
+                pady=5
             )
 
         # Status message
         self.status_label = tk.Label(
-            self,
+            right_frame,
             text="Select a card to start!",
             font=("Arial", 11),
             bg="#18392B",
             fg="#F6E8C8",
-            wraplength=650
+            wraplength=300
         )
         self.status_label.pack(pady=10)
 
