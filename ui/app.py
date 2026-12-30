@@ -103,7 +103,7 @@ class CardsApp(tk.Tk):
         for col, (text, command) in enumerate([
             ("Check", self.check_board),
             ("Hint", self.get_hint),
-            ("Solve", self.solve_puzzle),
+            ("Unique", self.check_uniqueness),
         ]):
             tk.Button(
                 actions_row1,
@@ -122,7 +122,7 @@ class CardsApp(tk.Tk):
 
         for col, (text, command) in enumerate([
             ("Reset", self.reset_board),
-            ("Unique", self.check_uniqueness),
+            ("Solve", self.solve_puzzle),
         ]):
             tk.Button(
                 actions_row2,
