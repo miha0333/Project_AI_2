@@ -1,5 +1,7 @@
 .venv/
 __pycache__/
 logic/local_config.py
+logic/mace4_check.in
+logic/check.in
 *.pyc
 .env

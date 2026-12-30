@@ -45,6 +45,10 @@ all i all j (
 ).
 
 % Currently placed cards
+rank(1, 2) = 2.
+suit(1, 2) = 1.
+rank(2, 2) = 2.
+suit(2, 2) = 0.
 end_of_list.
 
 formulas(goals).
