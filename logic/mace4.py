@@ -2,8 +2,9 @@
 import os
 import subprocess
 
-from game.model import Board
-from logic.formalization import get_base_axioms, board_to_facts
+import re
+from game.model import Board, Card
+from logic.formalization import get_base_axioms, board_to_facts, build_mace4_input, ID_TO_RANK, ID_TO_SUIT
 
 try:
     from logic.local_config import MACE4_PATH, USE_WSL
@@ -24,25 +25,6 @@ def _get_command() -> list[str]:
         return ["wsl", MACE4_PATH]
 
     return [MACE4_PATH]
-
-
-def build_mace4_input(board: Board) -> str:
-    """Generate the Mace4 input using the puzzle rules and placed cards."""
-
-    axioms = get_base_axioms()
-    facts = board_to_facts(board)
-
-    return f"""assign(domain_size, 4).
-assign(max_models, 1).
-assign(max_seconds, 10).
-
-formulas(assumptions).
-{axioms}
-
-{facts}
-end_of_list.
-"""
-
 
 def check_consistency(board: Board) -> tuple[bool | None, str]:
     """
@@ -169,3 +151,68 @@ def find_model(board: Board) -> tuple[str | None, str]:
         return None, "No valid completion was found."
 
     return None, "Mace4 did not return a usable model."
+
+def _extract_table(output: str, func_name: str) -> list[int] | None:
+    """Extract the 16-element flat table for rank(_,_) or suit(_,_) from Mace4 output."""
+    pattern = rf"function\({func_name}\(_,_\),\s*\[([^\]]+)\]\)"
+    match = re.search(pattern, output)
+    if not match:
+        return None
+    numbers = re.findall(r"\d+", match.group(1))
+    if len(numbers) != 16:
+        return None
+    return [int(n) for n in numbers]
+
+
+def parse_model_to_board(output: str) -> Board | None:
+    """Convert a Mace4 interpretation output string into a solved Board."""
+    rank_table = _extract_table(output, "rank")
+    suit_table = _extract_table(output, "suit")
+
+    if rank_table is None or suit_table is None:
+        return None
+
+    solved = Board()
+    for r in range(solved.SIZE):
+        for c in range(solved.SIZE):
+            idx = r * solved.SIZE + c
+            card = Card(ID_TO_RANK[rank_table[idx]], ID_TO_SUIT[suit_table[idx]])
+            solved.place_card(r, c, card)
+
+    return solved
+
+
+def get_hint(board: Board) -> tuple[tuple[int, int, Card] | None, str]:
+    """
+    Use Mace4 to find a valid completion of the current board and suggest
+    a card for the first empty cell.
+
+    Returns:
+        ((row, col, card), message) -> Valid hint found.
+        (None, message)             -> Board is full, invalid, or Mace4 failed.
+    """
+    # Check if there are any empty cells left
+    empty_cells = [
+        (r, c)
+        for r in range(board.SIZE)
+        for c in range(board.SIZE)
+        if board.get_card(r, c) is None
+    ]
+    if not empty_cells:
+        return None, "The board is already full!"
+
+    output, msg = find_model(board)
+    if output is None:
+        return None, f"Cannot give a hint: {msg}"
+
+    solved_board = parse_model_to_board(output)
+    if solved_board is None:
+        return None, "Could not parse the model returned by Mace4."
+
+    # Pick the first empty cell and return the card Mace4 assigned to it
+    r, c = empty_cells[0]
+    suggested_card = solved_board.get_card(r, c)
+    return (
+        (r, c, suggested_card),
+        f"Hint: Try placing {suggested_card} at row {r + 1}, col {c + 1}."
+    )

@@ -7,6 +7,12 @@ from logic.formalization import ID_TO_RANK, ID_TO_SUIT
 from logic.mace4 import find_model
 
 
+DIFFICULTY_CLUES = {
+    "easy": 8,     # 8 cards visible, 8 to place
+    "medium": 6,   # 6 cards visible, 10 to place
+    "hard": 4,     # 4 cards visible, 12 to place
+}
+
 def extract_function(output, name, arity):
     """Extract a function table from a Mace4 interpretation."""
     pattern = (
@@ -78,23 +84,21 @@ def solve_board(board):
         return None, f"Could not parse Mace4 model: {error}"
 
 
-def generate_puzzle(visible_cards=6):
-    """Generate a puzzle by hiding cards from a Mace4 solution."""
-    solution, message = solve_board(Board())
+def generate_puzzle(difficulty: str = "medium"):
+    """Generate a puzzle by hiding cards from a Mace4 solution based on difficulty."""
+    visible_cards = DIFFICULTY_CLUES.get(difficulty.lower(), 6)
 
+    solution, message = solve_board(Board())
     if solution is None:
         return None, message
 
     puzzle = Board()
-
     positions = random.sample(
         [(r, c) for r in range(4) for c in range(4)],
         k=visible_cards
     )
 
     for row, col in positions:
-        puzzle.place_card(
-            row, col, solution.get_card(row, col)
-        )
+        puzzle.place_card(row, col, solution.get_card(row, col))
 
-    return puzzle, "New puzzle generated with Mace4."
+    return puzzle, f"New {difficulty.capitalize()} puzzle generated ({visible_cards} clues)."

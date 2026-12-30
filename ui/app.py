@@ -1,4 +1,3 @@
-
 import tkinter as tk
 
 from game.model import Board
@@ -8,6 +7,8 @@ from logic.mace4 import check_consistency as mace4_check
 from logic.proover9 import check_consistency as prover9_check
 from game.generator import generate_puzzle, solve_board
 from logic.uniqueness import check_uniqueness
+from logic.mace4 import get_hint as mace4_get_hint
+
 
 class CardsApp(tk.Tk):
     def __init__(self):
@@ -71,42 +72,69 @@ class CardsApp(tk.Tk):
         )
         self.card_selector.pack(pady=5)
 
-        # Action buttons (2x2 grid so they stay compact)
-        actions = tk.Frame(right_frame, bg="#18392B")
-        actions.pack(pady=18)
+        # --- Difficulty buttons ---
+        diff_frame = tk.Frame(right_frame, bg="#18392B")
+        diff_frame.pack(pady=(12, 4))
 
-        actions_list = [
-            ("Generate", self.generate_puzzle, "normal"),
-            ("Reset", self.reset_board, "normal"),
-            ("Uniqueness", self.check_uniqueness, "normal"),
-            ("Check", self.check_board, "normal"),
-            ("Hint", self.get_hint, "disabled"),
-            ("Solve", self.solve_puzzle, "normal"),
-
+        diff_buttons = [
+            ("Easy", "#7EC88B"),
+            ("Medium", "#F2C96B"),
+            ("Hard", "#E57A77"),
         ]
 
-        for index, (text, command, state) in enumerate(actions_list):
-            row = index // 2
-            col = index % 2
-            button = tk.Button(
-                actions,
-                text=text,
-                command=command,
-                state=state,
+        for col, (level, color) in enumerate(diff_buttons):
+            btn = tk.Button(
+                diff_frame,
+                text=level,
+                command=lambda l=level: self.generate_puzzle(l.lower()),
                 font=("Arial", 11, "bold"),
-                width=12,
-                bg="#E8C989",
+                width=9,
+                bg=color,
                 fg="#18392B",
-                disabledforeground="#7C817B",
                 relief="flat",
                 cursor="hand2"
             )
-            button.grid(
-                row=row,
-                column=col,
-                padx=6,
-                pady=5
-            )
+            btn.grid(row=0, column=col, padx=4, pady=4)
+
+        # --- Action buttons ---
+        actions_row1 = tk.Frame(right_frame, bg="#18392B")
+        actions_row1.pack(pady=(6, 2))
+
+        for col, (text, command) in enumerate([
+            ("Check", self.check_board),
+            ("Hint", self.get_hint),
+            ("Solve", self.solve_puzzle),
+        ]):
+            tk.Button(
+                actions_row1,
+                text=text,
+                command=command,
+                font=("Arial", 11, "bold"),
+                width=9,
+                bg="#E8C989",
+                fg="#18392B",
+                relief="flat",
+                cursor="hand2"
+            ).grid(row=0, column=col, padx=4, pady=4)
+
+        actions_row2 = tk.Frame(right_frame, bg="#18392B")
+        actions_row2.pack(pady=(2, 14))
+
+        for col, (text, command) in enumerate([
+            ("Reset", self.reset_board),
+            ("Unique", self.check_uniqueness),
+        ]):
+            tk.Button(
+                actions_row2,
+                text=text,
+                command=command,
+                font=("Arial", 11, "bold"),
+                width=9,
+                bg="#E8C989",
+                fg="#18392B",
+                relief="flat",
+                cursor="hand2"
+            ).grid(row=0, column=col, padx=4, pady=4)
 
         # Status message
         self.status_label = tk.Label(
@@ -178,36 +206,6 @@ class CardsApp(tk.Tk):
             text="Board reset!"
         )
 
-    # These methods will be implemented
-    # when we integrate Prover9 and Mace4.
-
-
-    def generate_puzzle(self):
-        self.status_label.config(
-            text="Generating puzzle with Mace4...",
-            fg="#F6E8C8"
-        )
-        self.update_idletasks()
-
-        puzzle, message = generate_puzzle(6)
-
-        if puzzle is None:
-            self.status_label.config(
-                text=message,
-                fg="#FF8A80"
-            )
-            return
-
-        self.board = puzzle
-        self.selected_card = None
-        self.refresh()
-
-        self.status_label.config(
-            text="New puzzle generated! Complete the board.",
-            fg="#A8E6A3"
-        )
-
-
     def check_board(self):
         self.status_label.config(
             text="Checking with Mace4 and Prover9...",
@@ -242,8 +240,19 @@ class CardsApp(tk.Tk):
         )
 
     def get_hint(self):
-        pass
+        self.status_label.config(text="Asking Mace4 for a hint...", fg="#F6E8C8")
+        self.update_idletasks()
 
+        hint, message = mace4_get_hint(self.board)
+
+        if hint is not None:
+            r, c, card = hint
+            # Optionally auto-select the hinted card for convenience
+            self.selected_card = card
+            self.refresh()
+            self.status_label.config(text=message, fg="#A8E6A3")
+        else:
+            self.status_label.config(text=message, fg="#FF8A80")
 
     def solve_puzzle(self):
         self.status_label.config(
@@ -287,7 +296,7 @@ class CardsApp(tk.Tk):
 
         elif result is False:
             self.status_label.config(
-                text= message,
+                text=message,
                 fg="#FFD166"
             )
 
@@ -296,3 +305,28 @@ class CardsApp(tk.Tk):
                 text=message,
                 fg="#FF8A80"
             )
+
+    def generate_puzzle(self, difficulty="medium"):
+        self.status_label.config(
+            text=f"Generating {difficulty.capitalize()} puzzle with Mace4...",
+            fg="#F6E8C8"
+        )
+        self.update_idletasks()
+
+        puzzle, message = generate_puzzle(difficulty)
+
+        if puzzle is None:
+            self.status_label.config(
+                text=message,
+                fg="#FF8A80"
+            )
+            return
+
+        self.board = puzzle
+        self.selected_card = None
+        self.refresh()
+
+        self.status_label.config(
+            text=message,
+            fg="#A8E6A3"
+        )

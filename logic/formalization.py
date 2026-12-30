@@ -1,9 +1,10 @@
 from game.model import Board, RANKS, SUITS
 
-# Map ranks and suits to integer IDs (0, 1, 2, 3) for the domain
+# Map each rank and suit to integer IDs (0, 1, 2, 3)
 RANK_TO_ID = {rank: idx for idx, rank in enumerate(RANKS)}
 SUIT_TO_ID = {suit: idx for idx, suit in enumerate(SUITS)}
 
+# Get the rank and suit from ID
 ID_TO_RANK = {idx: rank for idx, rank in enumerate(RANKS)}
 ID_TO_SUIT = {idx: suit for idx, suit in enumerate(SUITS)}
 
@@ -85,5 +86,21 @@ end_of_list.
 formulas(goals).
 % Ask Prover9 to prove a contradiction (False)
 $F.
+end_of_list.
+"""
+
+def build_mace4_input(board: Board) -> str:
+    """Build the full .in file content for Mace4 model finding."""
+    axioms = get_base_axioms()
+    facts = board_to_facts(board)
+
+    return f"""assign(domain_size, 4).
+assign(max_models, 1).
+assign(max_seconds, 10).
+
+formulas(assumptions).
+{axioms}
+
+{facts}
 end_of_list.
 """
