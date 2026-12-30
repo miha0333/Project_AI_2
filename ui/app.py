@@ -7,6 +7,7 @@ from ui.card_selector import CardSelector
 from logic.mace4 import check_consistency as mace4_check
 from logic.proover9 import check_consistency as prover9_check
 from game.generator import generate_puzzle, solve_board
+from logic.uniqueness import check_uniqueness
 
 class CardsApp(tk.Tk):
     def __init__(self):
@@ -76,10 +77,12 @@ class CardsApp(tk.Tk):
 
         actions_list = [
             ("Generate", self.generate_puzzle, "normal"),
+            ("Reset", self.reset_board, "normal"),
+            ("Uniqueness", self.check_uniqueness, "normal"),
             ("Check", self.check_board, "normal"),
             ("Hint", self.get_hint, "disabled"),
             ("Solve", self.solve_puzzle, "normal"),
-            ("Reset", self.reset_board, "normal")
+
         ]
 
         for index, (text, command, state) in enumerate(actions_list):
@@ -266,3 +269,30 @@ class CardsApp(tk.Tk):
             text="Puzzle solved successfully using Mace4!",
             fg="#A8E6A3"
         )
+
+    def check_uniqueness(self):
+        self.status_label.config(
+            text="Checking solution uniqueness with Mace4...",
+            fg="#F6E8C8"
+        )
+        self.update_idletasks()
+
+        result, message = check_uniqueness(self.board)
+
+        if result is True:
+            self.status_label.config(
+                text=message,
+                fg="#A8E6A3"
+            )
+
+        elif result is False:
+            self.status_label.config(
+                text= message,
+                fg="#FFD166"
+            )
+
+        else:
+            self.status_label.config(
+                text=message,
+                fg="#FF8A80"
+            )
